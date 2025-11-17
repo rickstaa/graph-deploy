@@ -30,6 +30,10 @@ inputs:
 outputs:
   success:
     description: 'The Success/Failure of the action'
+    value: ${{ steps.deploy.outcome }}
+  studio_query_url:
+    description: 'Graph Studio query URL for the deployed version'
+    value: ${{ steps.deploy.outputs.studio_query_url }}
 runs:
   using: 'composite'
   steps:
@@ -39,10 +43,13 @@ runs:
         echo "$(yarn global bin)" >> $GITHUB_PATH
       shell: bash
     - id: deploy
-      run: |
-        if [ "${{inputs.graph_deploy_studio}}" = "true" ]; then
-           graph deploy --studio --deploy-key ${{inputs.graph_deploy_key}} ${{inputs.graph_subgraph_name}} ${{inputs.graph_config_file}} --version-label ${{inputs.graph_version_label}}
-        else
-           graph deploy --access-token ${{inputs.graph_access_token}} ${{inputs.graph_account}}/${{inputs.graph_subgraph_name}} ${{inputs.graph_config_file}} --ipfs https://api.thegraph.com/ipfs/ --node https://api.thegraph.com/deploy/
-        fi
       shell: bash
+      env:
+        GRAPH_ACCESS_TOKEN: ${{ inputs.graph_access_token }}
+        GRAPH_ACCOUNT: ${{ inputs.graph_account }}
+        GRAPH_CONFIG_FILE: ${{ inputs.graph_config_file }}
+        GRAPH_DEPLOY_KEY: ${{ inputs.graph_deploy_key }}
+        GRAPH_DEPLOY_STUDIO: ${{ inputs.graph_deploy_studio }}
+        GRAPH_SUBGRAPH_NAME: ${{ inputs.graph_subgraph_name }}
+        GRAPH_VERSION_LABEL: ${{ inputs.graph_version_label }}
+      run: ./scripts/graph-deploy.sh

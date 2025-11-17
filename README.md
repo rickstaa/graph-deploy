@@ -26,11 +26,18 @@ jobs:
         run: yarn codegen
       - name: Build
         run: yarn build
-      - uses: gtaschuk/graph-deploy@v0.1.0
+      - id: graph-deploy
+        uses: gtaschuk/graph-deploy@v0.1.0
         with:
           graph_access_token: ${{secrets.GRAPH_ACCESS_TOKEN}}
           graph_subgraph_name: "your-subgraph-name"
           graph_deploy_studio: "true"
           graph_account: "your-github-name-or-organization"
           graph_config_file: "subgraph.yml"
+          graph_version_label: "v0.0.6"
+      - name: Check deploy success
+        run: echo "Deploy succeeded? ${{ steps.graph-deploy.outputs.success }}"
+      - name: Surface Studio query URL
+        if: ${{ steps.graph-deploy.outputs.success == 'success' && steps.graph-deploy.outputs.studio_query_url != '' }}
+        run: echo "Query endpoint: ${{ steps.graph-deploy.outputs.studio_query_url }}"
 ```
